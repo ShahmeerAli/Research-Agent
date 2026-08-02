@@ -9,21 +9,21 @@ from pydantic import BaseModel,Field
 
 load_dotenv()
 
-llm_model1 = ChatGoogleGenerativeAI(
+writer = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash",
     temperature=0,
     google_api_key=os.getenv("GOOGLE_API_KEY")
 )
 
 
-llm_model2 = ChatGoogleGenerativeAI(
+evaluator = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash",
     temperature=0,
     google_api_key=os.getenv("GOOGLE_API_KEY")
 )
 
 
-llm_model3 = ChatGoogleGenerativeAI(
+optimizer = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash",
     temperature=0,
     google_api_key=os.getenv("GOOGLE_API_KEY")
@@ -46,7 +46,7 @@ class EvaluationState(BaseModel):
 
 
 
-structured_eval=llm_model2.with_structured_output(EvaluationState)
+structured_eval=evaluator.with_structured_output(EvaluationState)
 
 
 graph=StateGraph(ResearchState)
@@ -81,7 +81,7 @@ def generate(state:ResearchState):
     """
         )
     ]
-  response=str(llm_model1.invoke(messages).content)
+  response=str(writer.invoke(messages).content)
   
   return{"paper":response,
     "iterations": state["iterations"] + 1}
@@ -168,7 +168,7 @@ def optimizer(state:ResearchState):
     Return only the improved research document.
         
     """    
-    response = str(llm_model3.invoke(prompt).content)
+    response = str(optimizer.invoke(prompt).content)
 
     return {"paper": response, "iterations": state["iterations"] + 1,}
 
